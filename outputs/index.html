@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shivansh Narayan</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      body {
+        background: #0b0611;
+      }
+      .scene {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 5vh 4vw;
+        overflow: hidden;
+        background:
+          radial-gradient(
+            ellipse at 88% 40%,
+            #f77ad4 0%,
+            #a72d91 12%,
+            #421743 32%,
+            transparent 58%
+          ),
+          radial-gradient(ellipse at 23% 75%, #382054, transparent 48%), #0b0611;
+      }
+      .canvas {
+        position: relative;
+        isolation: isolate;
+        width: min(920px, 92vw);
+        min-height: clamp(500px, 82vh, 760px);
+        background: linear-gradient(145deg, #fff, #faf8ff);
+        box-shadow: 0 24px 65px #10051d88;
+        border-radius: 3px;
+        container-type: inline-size;
+      }
+      .name {
+        position: absolute;
+        bottom: 3%;
+        left: 3%;
+        right: 3%;
+        text-align: center;
+        color: #b19ae7;
+        font-size: 7.4cqw;
+        font-weight: 800;
+        letter-spacing: -0.065em;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .hanger {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: clamp(160px, 22vw, 230px);
+        height: clamp(68px, 17vh, 160px);
+        transform: translateX(-50%);
+        transform-origin: 50% 0;
+        animation: sway 5s ease-in-out infinite;
+        z-index: 2;
+      }
+      @keyframes sway {
+        0%,
+        100% {
+          transform: translateX(-50%) rotate(-1deg);
+        }
+        50% {
+          transform: translateX(-50%) rotate(1deg);
+        }
+      }
+      .strap {
+        position: absolute;
+        top: 0;
+        width: 13px;
+        height: 100%;
+        background: repeating-linear-gradient(
+          90deg,
+          #111017 0px,
+          #25232c 1px,
+          #15141b 3px
+        );
+        box-shadow: 2px 2px 4px #231b3240;
+      }
+      .strap.left {
+        left: calc(50% - 7px);
+        transform: rotate(-22deg);
+        transform-origin: bottom;
+      }
+      .strap.right {
+        left: calc(50% - 6px);
+        transform: rotate(22deg);
+        transform-origin: bottom;
+      }
+      .clip {
+        position: absolute;
+        top: 92%;
+        left: calc(50% - 8px);
+        width: 16px;
+        height: 26px;
+        border: 2px solid #777281;
+        border-radius: 5px;
+        background: linear-gradient(90deg, #625c6b, #eae6ef 45%, #77717f);
+        z-index: 3;
+      }
+      .card {
+        position: absolute;
+        top: calc(100% + 12px);
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        height: clamp(215px, 34vh, 310px);
+        border: 0;
+        padding: 0;
+        background: none;
+        cursor: pointer;
+        perspective: 1100px;
+        color: #272039;
+        transition:
+          width 0.5s ease,
+          height 0.5s ease;
+        outline-offset: 6px;
+        filter: drop-shadow(4px 9px 8px #38205455);
+      }
+      .card.flipped {
+        width: min(80vw, 440px);
+        height: clamp(275px, 40vh, 350px);
+      }
+      .inner {
+        display: block;
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        transition: transform 0.75s cubic-bezier(0.22, 0.75, 0.22, 1);
+      }
+      .flipped .inner {
+        transform: rotateY(180deg);
+      }
+      .face {
+        position: absolute;
+        inset: 0;
+        border: 1px solid #c2b6d9;
+        border-radius: 12px;
+        background: linear-gradient(145deg, #fff, #f1eaff 65%, #dfd2fa);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        overflow: hidden;
+      }
+      .front {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 10px 12px;
+      }
+      .face:before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: calc(50% - 16px);
+        width: 32px;
+        height: 5px;
+        border-radius: 5px;
+        background: #766b87;
+        box-shadow: inset 0 1px 2px #30253e;
+      }
+      .portrait {
+        width: 43%;
+        aspect-ratio: 1;
+        border: 1px dashed #a493c8;
+        border-radius: 50%;
+        background: #e7def8;
+        display: grid;
+        place-items: center;
+        color: #8874b2;
+        margin-bottom: 12px;
+      }
+      .portrait svg {
+        width: 62%;
+        height: 62%;
+        fill: currentColor;
+      }
+      .card-name {
+        font-size: clamp(17px, 2vw, 23px);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+      .role {
+        font-size: clamp(13px, 1.4vw, 16px);
+        margin-top: 5px;
+        color: #5f5175;
+      }
+      .back {
+        transform: rotateY(180deg);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: left;
+        padding: 30px 24px 16px;
+        gap: 12px;
+        font-size: clamp(15px, 2.1vw, 20px);
+        line-height: 1.35;
+        font-weight: 600;
+        color: #29213a;
+      }
+      .skill {
+        display: block;
+        padding: 0 0 11px;
+        border-bottom: 1px solid #c5b7e0;
+        overflow-wrap: anywhere;
+      }
+      .skill:last-child {
+        border: 0;
+        padding: 0;
+      }
+      @media (max-width: 600px) {
+        .scene {
+          padding: 3vh 3vw;
+        }
+        .canvas {
+          width: 94vw;
+          min-height: 82svh;
+        }
+        .hanger {
+          width: 150px;
+          height: clamp(65px, 13vh, 105px);
+        }
+        .card {
+          height: 215px;
+        }
+        .card.flipped {
+          width: min(84vw, 400px);
+          height: 275px;
+        }
+        .back {
+          font-size: 16px;
+          padding: 28px 17px 13px;
+          gap: 9px;
+        }
+        .skill {
+          padding-bottom: 9px;
+        }
+        .name {
+          bottom: 4%;
+        }
+      }
+      @media (max-height: 620px) and (min-width: 601px) {
+        .canvas {
+          min-height: 470px;
+        }
+        .hanger {
+          height: 70px;
+        }
+        .card {
+          height: 215px;
+        }
+        .card.flipped {
+          height: 265px;
+        }
+        .back {
+          font-size: 16px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      /* Landscape image: supplied by the user. */
+      html,
+      body {
+        background: #d4e4e5;
+      }
+      .scene {
+        display: block;
+        padding: 0;
+        min-height: 100svh;
+        background:
+          linear-gradient(to top, rgba(11, 24, 28, 0.48), transparent 32%),
+          url("landscape.jpg?v=2") center 55% / cover no-repeat;
+      }
+      .canvas {
+        width: 100%;
+        min-height: max(560px, 100svh);
+        background: none;
+        box-shadow: none;
+        border-radius: 0;
+        container-type: normal;
+      }
+      .hanger {
+        height: clamp(75px, 19vh, 170px);
+      }
+      .name {
+        bottom: 6%;
+        left: 2%;
+        right: 2%;
+        font-size: clamp(30px, 8vw, 150px);
+        color: #fff;
+        letter-spacing: -0.065em;
+        text-shadow:
+          0 3px 18px #152b35a8,
+          0 1px 3px #152b3570;
+        perspective: 700px;
+        white-space: nowrap;
+        line-height: 1.08;
+      }
+      .name .letter {
+        display: inline-block;
+        transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0)
+          rotate(var(--turn, 0deg)) scale(var(--scale, 1));
+        will-change: transform;
+      }
+      .face {
+        border-color: #b7c4c4;
+        background: linear-gradient(145deg, #fff, #eef4f1 65%, #d8e4df);
+      }
+      .card {
+        color: #21312e;
+        filter: drop-shadow(4px 9px 8px #203b4055);
+      }
+      .back {
+        color: #20332f;
+      }
+      .skill {
+        border-color: #b4c8bf;
+      }
+      .portrait {
+        border-color: #9db4aa;
+        background: #e1ece6;
+        color: #748f81;
+      }
+      .role {
+        color: #4d655a;
+      }
+      .face:before {
+        background: #63776d;
+      }
+      @media (max-width: 600px) {
+        .canvas {
+          min-height: max(540px, 100svh);
+        }
+        .name {
+          font-size: 8vw;
+          bottom: 6%;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .name .letter {
+          transform: none !important;
+          will-change: auto;
+        }
+      }
+      .name {
+        transform: translate3d(var(--name-x, 0px), var(--name-y, 0px), 0)
+          rotateY(var(--name-tilt, 0deg));
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .name {
+          transform: none !important;
+        }
+      }
+    
+      /* Compact profile card and fabric lanyard */
+      .hanger {
+        width: clamp(145px, 14vw, 180px);
+        height: clamp(65px, 13vh, 125px);
+      }
+      .strap {
+        width: 5px;
+        background: repeating-linear-gradient(90deg, #33343c 0px, #474850 1px, #34353d 2px, #292a32 3px);
+        box-shadow: 1px 1px 2px #20232a55;
+        border-radius: 1px;
+      }
+      .strap.left {
+        left: calc(50% - 3px);
+        transform: rotate(-15deg);
+      }
+      .strap.right {
+        left: calc(50% - 2px);
+        transform: rotate(15deg);
+      }
+      .clip {
+        top: calc(100% - 4px);
+        left: calc(50% - 5px);
+        width: 10px;
+        height: 18px;
+        border: 1px solid #85838d;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #72717b, #e8e7ed 42%, #a3a0ad 72%, #64636e);
+        box-shadow: 0 1px 2px #31313c55;
+      }
+      .card {
+        height: auto;
+        aspect-ratio: 0.74;
+        color: #272633;
+        filter: drop-shadow(2px 5px 5px #22233244);
+      }
+      .card.flipped {
+        width: min(76vw, 320px);
+        height: auto;
+        aspect-ratio: 1.16;
+      }
+      .face {
+        border: 1px solid #d5d0e0;
+        border-radius: 10px;
+        background: linear-gradient(150deg, #fff 0%, #faf9fd 48%, #eeebf5 100%);
+        box-shadow: inset 0 1px 1px #ffffff;
+      }
+      .face:before {
+        top: 8px;
+        left: calc(50% - 10px);
+        width: 20px;
+        height: 3px;
+        background: #a29aae;
+        box-shadow: inset 0 1px 1px #655f70;
+      }
+      .front {
+        padding: 19px 9px 12px;
+      }
+      .portrait {
+        margin-bottom: 10px;
+      }
+      .card-name {
+        font-size: clamp(15px, 1.3vw, 18px);
+        letter-spacing: -0.035em;
+        line-height: 1.2;
+        text-align: center;
+      }
+      .role {
+        font-size: 12px;
+        line-height: 1.35;
+        margin-top: 4px;
+        color: #685d77;
+      }
+      .back {
+        color: #302b3b;
+        font-size: 15px;
+        line-height: 1.3;
+        font-weight: 600;
+        padding: 23px 19px 15px;
+        gap: 9px;
+      }
+      .skill {
+        border-color: #d5cde4;
+        padding-bottom: 8px;
+      }
+      @media (max-width: 600px) {
+        .hanger {
+          width: 145px;
+          height: clamp(60px, 12vh, 95px);
+        }
+        .card { height: auto; }
+        .card.flipped {
+          width: min(78vw, 300px);
+          height: auto;
+          aspect-ratio: auto;
+          min-height: 0; height: clamp(225px, 36vh, 275px);
+        }
+        .back { font-size: 15px; padding: 23px 15px 12px; gap: 8px; }
+      }
+      @media (max-height: 620px) and (min-width: 601px) {
+        .hanger { height: 65px; }
+        .card { height: auto; }
+        .card.flipped { height: auto; }
+      }
+
+      /* User-supplied card surface and profile photo */
+      .hanger { width: clamp(200px, 19vw, 260px); }
+      .card { aspect-ratio: .74; }
+      .card.flipped { width: min(80vw, 420px); aspect-ratio: 1.16; height: auto; }
+      .face {
+        background: #faf9fc url("card-background.png") center / cover no-repeat;
+        border-color: #d5d0e0;
+        border-radius: 13px;
+      }
+      .front { padding: 23px 12px 16px; }
+      .portrait {
+        width: 57%;
+        aspect-ratio: 1;
+        border: 1px solid #cbc4d8;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #eeeaf3;
+        margin-bottom: 13px;
+        display: block;
+        box-shadow: 0 2px 6px #42365020;
+      }
+      .portrait-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 62% 32%; }
+      .card-name { font-size: clamp(18px, 1.7vw, 23px); }
+      .role { font-size: 14px; }
+      .back { font-size: clamp(16px, 1.5vw, 20px); padding: 26px 24px 18px; gap: 12px; }
+      @media (max-width: 600px) {
+        .hanger { width: min(56vw, 230px); }
+        .card { height: auto; }
+        .card.flipped { width: min(86vw, 360px); height: auto; min-height: 0; aspect-ratio: 1.04; }
+        .back { font-size: 15px; padding: 24px 15px 12px; gap: 8px; }
+        .card-name { font-size: 18px; }
+      }
+      @media (max-height: 620px) and (min-width: 601px) {
+        .card { height: auto; }
+        .card.flipped { height: auto; }
+      }
+
+      .portrait { border-radius: 50%; aspect-ratio: 1; overflow: hidden; }
+      .portrait-photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
+    
+      .back {
+        font-family: "Segoe Script", "Brush Script MT", "Lucida Handwriting", cursive;
+        font-weight: 700;
+        font-style: italic;
+        font-size: clamp(16px, 1.5vw, 20px);
+        line-height: 1.5;
+        color: #39304b;
+      }
+      .back .skill { border-color: #c8bddc; }
+      .skill-accessible {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @media (max-width: 600px) {
+        .card.flipped { aspect-ratio: .88; }
+        .back { font-size: 15px; line-height: 1.5; padding: 24px 15px 14px; }
+      }
+</style>
+  </head>
+  <body>
+    <main class="scene">
+      <section class="canvas" aria-label="Profile">
+        <div class="hanger">
+          <i class="strap left" aria-hidden="true"></i
+          ><i class="strap right" aria-hidden="true"></i
+          ><i class="clip" aria-hidden="true"></i>
+          <button
+            type="button"
+            class="card"
+            id="card"
+            aria-label="Show technical skills"
+            aria-pressed="false"
+          >
+            <span class="inner">
+              <span class="face front" id="front">
+                <span class="portrait"><img class="portrait-photo" src="profile-photo.jpeg" alt="Shivansh Narayan" /></span>
+                <span class="card-name" id="card-name"></span
+                ><span class="role" id="role"></span>
+              </span>
+              <span class="face back" id="skills" aria-hidden="true"></span>
+            </span>
+          </button>
+        </div>
+        <div class="name" id="name" role="heading" aria-level="1"></div>
+      </section>
+    </main>
+    <script>
+      // Edit these values to update your profile.
+      const profile = {
+        name: "Shivansh Narayan",
+        role: "Software Engineer",
+        skills: [
+          "JavaScript & Data Structures and Algorithms (DSA)",
+          "Full-Stack Development (React.js, Next.js, Node.js)",
+          "Database Management (MongoDB, SQL, Supabase)",
+        ],
+      };
+      const byId = (id) => document.getElementById(id);
+
+      const nameEl = byId("name");
+      nameEl.setAttribute("aria-label", profile.name);
+      const letters = Array.from(profile.name.toUpperCase(), (ch) => {
+        const el = document.createElement("span");
+        el.className = "letter";
+        el.textContent = ch === " " ? "\u00a0" : ch;
+        el.setAttribute("aria-hidden", "true");
+        nameEl.append(el);
+        return { el, x: 0, y: 0, r: 0, s: 1 };
+      });
+
+      byId("card-name").textContent = profile.name;
+      byId("role").textContent = profile.role;
+      const skillVisuals = [];
+      profile.skills.forEach((text) => {
+        const item = document.createElement("span");
+        item.className = "skill";
+        const accessible = document.createElement("span");
+        accessible.className = "skill-accessible";
+        accessible.textContent = text;
+        const visual = document.createElement("span");
+        visual.setAttribute("aria-hidden", "true");
+        visual.textContent = text;
+        item.append(accessible, visual);
+        skillVisuals.push({ visual, text });
+        byId("skills").append(item);
+      });
+      let shuffleFrame = 0;
+      let previousFlip = false;
+      function resetShuffle() {
+        if (shuffleFrame) cancelAnimationFrame(shuffleFrame);
+        shuffleFrame = 0;
+        skillVisuals.forEach(({ visual, text }) => { visual.textContent = text; });
+      }
+      function shuffleSkills() {
+        resetShuffle();
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+        const start = performance.now() + 300;
+        let lastPaint = -Infinity;
+        function tick(now) {
+          const elapsed = now - start;
+          if (now - lastPaint > 40) {
+            lastPaint = now;
+            let complete = true;
+            skillVisuals.forEach(({ visual, text }, index) => {
+              const progress = Math.max(0, Math.min(1, (elapsed - index * 95) / 650));
+              if (progress < 1) complete = false;
+              const count = Math.floor(text.length * progress);
+              visual.textContent = Array.from(text, (ch, i) =>
+                i < count || !/[a-zA-Z]/.test(ch)
+                  ? ch : alphabet[Math.floor(Math.random() * alphabet.length)]
+              ).join("");
+            });
+            if (complete) { resetShuffle(); return; }
+          }
+          shuffleFrame = requestAnimationFrame(tick);
+        }
+        shuffleFrame = requestAnimationFrame(tick);
+      }
+      const card = byId("card");
+      let pinned = false,
+        hovered = false,
+        suppressHover = false;
+      function render() {
+        const flipped = pinned || hovered;
+        if (flipped !== previousFlip) {
+          previousFlip = flipped;
+          if (flipped) shuffleSkills(); else resetShuffle();
+        }
+        card.classList.toggle("flipped", flipped);
+        card.setAttribute("aria-pressed", String(flipped));
+        card.setAttribute(
+          "aria-label",
+          flipped ? "Show profile" : "Show technical skills",
+        );
+        byId("front").setAttribute("aria-hidden", String(flipped));
+        byId("skills").setAttribute("aria-hidden", String(!flipped));
+      }
+      card.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse" && !suppressHover) {
+          hovered = true;
+          render();
+        }
+      });
+      card.addEventListener("pointerleave", () => {
+        hovered = false;
+        suppressHover = false;
+        render();
+      });
+      card.addEventListener("click", () => {
+        pinned = !pinned;
+        if (!pinned) {
+          hovered = false;
+          suppressHover = true;
+        }
+        render();
+      });
+
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      let pointer = null,
+        frame = 0,
+        globalX = 0,
+        globalY = 0;
+      function animateName() {
+        frame = 0;
+        const box = nameEl.getBoundingClientRect();
+        let moving = false;
+        const gx = pointer ? (pointer.x / innerWidth - 0.5) * 24 : 0,
+          gy = pointer ? (pointer.y / innerHeight - 0.5) * 12 : 0;
+        globalX += (gx - globalX) * 0.16;
+        globalY += (gy - globalY) * 0.16;
+        nameEl.style.setProperty("--name-x", globalX.toFixed(2) + "px");
+        nameEl.style.setProperty("--name-y", globalY.toFixed(2) + "px");
+        nameEl.style.setProperty(
+          "--name-tilt",
+          (globalX * 0.22).toFixed(2) + "deg",
+        );
+        if (Math.abs(gx - globalX) + Math.abs(gy - globalY) > 0.03)
+          moving = true;
+        for (const item of letters) {
+          const x = box.left + item.el.offsetLeft + item.el.offsetWidth / 2;
+          const y = box.top + box.height / 2;
+          const dx = pointer ? pointer.x - x : 0,
+            dy = pointer ? pointer.y - y : 0;
+          const distance = Math.hypot(dx, dy),
+            strength = pointer ? Math.max(0, 1 - distance / 190) : 0;
+          const tx = pointer
+            ? Math.max(-16, Math.min(16, dx * 0.16)) * strength
+            : 0;
+          const ty = pointer
+            ? Math.max(-18, Math.min(18, dy * 0.18)) * strength
+            : 0;
+          const tr = pointer
+            ? Math.max(-5, Math.min(5, dx * 0.035)) * strength
+            : 0;
+          const ts = 1 + strength * 0.15;
+          item.x += (tx - item.x) * 0.19;
+          item.y += (ty - item.y) * 0.19;
+          item.r += (tr - item.r) * 0.19;
+          item.s += (ts - item.s) * 0.19;
+          if (
+            Math.abs(tx - item.x) +
+              Math.abs(ty - item.y) +
+              Math.abs(tr - item.r) +
+              Math.abs(ts - item.s) >
+            0.025
+          )
+            moving = true;
+          const style = item.el.style;
+          style.setProperty("--dx", item.x.toFixed(2) + "px");
+          style.setProperty("--dy", item.y.toFixed(2) + "px");
+          style.setProperty("--turn", item.r.toFixed(2) + "deg");
+          style.setProperty("--scale", item.s.toFixed(3));
+        }
+        if (moving) frame = requestAnimationFrame(animateName);
+      }
+      function schedule() {
+        if (!frame && !reduced.matches)
+          frame = requestAnimationFrame(animateName);
+      }
+      window.addEventListener(
+        "pointermove",
+        (e) => {
+          if (e.pointerType === "mouse" || e.pointerType === "pen") {
+            pointer = { x: e.clientX, y: e.clientY };
+            schedule();
+          }
+        },
+        { passive: true },
+      );
+      window.addEventListener("pointerout", (e) => {
+        if (!e.relatedTarget) {
+          pointer = null;
+          schedule();
+        }
+      });
+      window.addEventListener("blur", () => {
+        pointer = null;
+        schedule();
+      });
+    </script>
+  </body>
+</html>
